@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD Redirect Blocker Options</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; color: #111; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    label { display: block; margin: 10px 0 4px; }
+    input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #aaa; border-radius: 4px; }
+    button { margin-top: 12px; padding: 10px 16px; border: none; border-radius: 4px; background: #0b66c3; color: white; cursor: pointer; }
+    button:disabled { background: #888; }
+    .section { margin-bottom: 18px; }
+    .links a { margin-right: 12px; color: #0b66c3; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>AD Redirect Blocker Settings</h1>
+  <p id="versionText" class="status">Version loading...</p>
+  <div class="section">
+    <label><input type="checkbox" id="enabled" /> Enable extension</label>
+    <label><input type="checkbox" id="blockRedirects" /> Block redirect and auto-open requests</label>
+    <label><input type="checkbox" id="blockPopups" /> Block popup/window open attempts</label>
+    <label><input type="checkbox" id="debugMode" /> Enable debug instrumentation</label>
+    <label><input type="checkbox" id="logBehavior" /> Record suspicious behavior logs</label>
+  </div>
+  <div class="section">
+    <label for="apiKey">AI API key</label>
+    <input type="text" id="apiKey" placeholder="Paste your OpenAI-style API key here" />
+    <label><input type="checkbox" id="allowChat" /> Enable chat panel</label>
+  </div>
+  <button id="saveButton">Save settings</button>
+  <div class="section links">
+    <a href="todo.html" target="_blank">Open TODO</a>
+    <a href="log.html" target="_blank">Open Log</a>
+    <a href="chat.html" target="_blank">Open Chat</a>
+  </div>
+  <div class="section">
+    <h2>Recent events</h2>
+    <textarea id="recentLog" rows="10" readonly placeholder="No log entries yet"></textarea>
+  </div>
+  <script src="../data/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD Redirect Blocker Chat</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; color: #111; }
+    h1 { margin-bottom: 0.5rem; }
+    .chat-window { border: 1px solid #ddd; border-radius: 8px; padding: 10px; min-height: 320px; max-height: 60vh; overflow-y: auto; background: #fafafa; }
+    .message { margin-bottom: 12px; }
+    .message.user { text-align: right; }
+    .message .bubble { display: inline-block; padding: 10px 14px; border-radius: 14px; max-width: 80%; }
+    .message.user .bubble { background: #0b66c3; color: white; }
+    .message.assistant .bubble { background: #eee; color: #111; }
+    textarea { width: 100%; min-height: 80px; margin: 12px 0; padding: 10px; border: 1px solid #aaa; border-radius: 6px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #0b66c3; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Extension Chat</h1>
+  <div class="chat-window" id="chatWindow"></div>
+  <textarea id="userInput" placeholder="Ask about redirect protection or website behavior..."></textarea>
+  <button id="sendButton">Send</button>
+  <p id="status" style="margin-top: 12px; color: #555;"></p>
+  <script src="../data/storage.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "AD Redirect Blocker",
+  "description": "Minimal Chrome/Edge extension to block auto-redirects and suspicious redirect/ad behavior.",
+  "version": "0.1.2",
+  "action": {
+    "default_popup": "ui/popup.html",
+    "default_title": "AD Redirect Blocker"
+  },
+  "options_page": "ui/options.html",
+  "background": {
+    "service_worker": "core/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["core/content-script.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": ["<all_urls>"]
+}

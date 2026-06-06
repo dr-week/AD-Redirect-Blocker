@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AD Redirect Blocker Log</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; color: #111; }
+    h1 { margin-bottom: 0.5rem; }
+    pre { background: #f6f7f8; padding: 12px; border-radius: 6px; max-height: 80vh; overflow: auto; }
+    button { margin-top: 12px; padding: 10px 14px; border: none; border-radius: 4px; background: #0b66c3; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Behavior Log</h1>
+  <p id="versionText" class="status">Version loading...</p>
+  <button id="refresh">Refresh</button>
+  <button id="clear">Clear Log</button>
+  <pre id="logArea">Loading...</pre>
+  <script src="../data/storage.js"></script>
+  <script src="log.js"></script>
+</body>
+</html>
