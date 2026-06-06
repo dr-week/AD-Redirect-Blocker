@@ -62,6 +62,23 @@ const BLOCK_HOSTS = [
   "desihub.cs.in"
 ];
 
+const ALLOWLIST_HOSTS = [
+  "github.com",
+  "google.com",
+  "microsoft.com",
+  "mozilla.org",
+  "stackoverflow.com",
+  "npmjs.com"
+];
+
+function isLongEncodedSegment(value) {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+  const segment = value.split(/\W+/).find((part) => part.length >= 50);
+  return Boolean(segment && /[A-Za-z0-9_\-]{50,}/.test(segment));
+}
+
 let currentSettings = { ...DEFAULT_SETTINGS };
 
 function refreshSettings() {
@@ -107,25 +124,35 @@ function isSuspiciousUrl(url) {
   try {
     const parsed = new URL(normalized);
     const hostname = parsed.hostname || "";
+    const path = parsed.pathname ? parsed.pathname.toLowerCase() : "";
+    const search = parsed.search ? parsed.search.toLowerCase() : "";
+    const isAllowlisted = ALLOWLIST_HOSTS.some((host) => hostname.endsWith(host));
     const hostMatch = BLOCK_HOSTS.some((host) => hostname.includes(host));
+    const pathSuspicious = REDIRECT_PATTERNS.some((pattern) => path.includes(pattern));
+    const searchSuspicious = REDIRECT_PATTERNS.some((pattern) => search.includes(pattern));
     const trackerMatch = hasTrackerParameter(parsed);
+    const randomEncoded = isLongEncodedSegment(parsed.pathname) || isLongEncodedSegment(parsed.search);
 
     if (hostMatch) {
       return true;
     }
 
-    if (trackerMatch) {
+    if (trackerMatch && !isAllowlisted) {
       return true;
     }
 
-    if (simplePattern) {
+    if ((pathSuspicious || searchSuspicious) && !isAllowlisted) {
       return true;
     }
+
+    if (randomEncoded && !isAllowlisted) {
+      return true;
+    }
+
+    return false;
   } catch (error) {
     return simplePattern;
   }
-
-  return false;
 }
 
 chrome.runtime.onInstalled.addListener(() => {

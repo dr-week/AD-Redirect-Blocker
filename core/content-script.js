@@ -43,8 +43,41 @@ const SUSPICIOUS_FEATURES = [
   "status=0"
 ];
 
+const SUSPICIOUS_HOSTS = [
+  "sarkarijobnow.net",
+  "desihub.cs.in",
+  "qxbroker",
+  "shikoshaply",
+  "gpon",
+  "doubleclick.net",
+  "googlesyndication.com",
+  "googleadservices.com",
+  "amazon-adsystem.com",
+  "adservice",
+  "adsystem"
+];
+
+const ALLOWLIST_HOSTS = [
+  "github.com",
+  "google.com",
+  "microsoft.com",
+  "mozilla.org",
+  "stackoverflow.com",
+  "npmjs.com"
+];
+
+const processedNodeSources = new WeakMap();
+
 function normalizeString(value) {
   return String(value || "").toLowerCase();
+}
+
+function isLongEncodedSegment(value) {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+  const segment = value.split(/\W+/).find((part) => part.length >= 50);
+  return Boolean(segment && /[A-Za-z0-9_\-]{50,}/.test(segment));
 }
 
 function loadContentSettings() {
@@ -78,20 +111,16 @@ function isSuspiciousUrl(url) {
     return false;
   }
 
-  const simpleMatch = POPUP_PATTERNS.some((pattern) => normalized.includes(pattern));
-  if (simpleMatch) {
-    return true;
-  }
-
   try {
     const parsed = new URL(normalized, location.href);
     const hostname = parsed.hostname || "";
-
-    if (POPUP_PATTERNS.some((pattern) => hostname.includes(pattern))) {
-      return true;
-    }
-
-    return [
+    const path = normalizeString(parsed.pathname);
+    const search = normalizeString(parsed.search);
+    const isAllowlisted = ALLOWLIST_HOSTS.some((host) => hostname.endsWith(host));
+    const hostSuspicious = SUSPICIOUS_HOSTS.some((host) => hostname.includes(host));
+    const pathSuspicious = POPUP_PATTERNS.some((pattern) => path.includes(pattern));
+    const searchSuspicious = POPUP_PATTERNS.some((pattern) => search.includes(pattern));
+    const trackerMatch = [
       "click_id",
       "clickid",
       "lid",
@@ -107,8 +136,27 @@ function isSuspiciousUrl(url) {
       "trackid",
       "trk"
     ].some((param) => parsed.searchParams.has(param));
+    const randomEncoded = isLongEncodedSegment(parsed.pathname) || isLongEncodedSegment(parsed.search);
+
+    if (hostSuspicious) {
+      return true;
+    }
+
+    if (trackerMatch && !isAllowlisted) {
+      return true;
+    }
+
+    if ((pathSuspicious || searchSuspicious) && !isAllowlisted) {
+      return true;
+    }
+
+    if (randomEncoded && !isAllowlisted) {
+      return true;
+    }
+
+    return false;
   } catch (error) {
-    return simpleMatch;
+    return POPUP_PATTERNS.some((pattern) => normalized.includes(pattern));
   }
 }
 
@@ -206,6 +254,12 @@ function handleSuspiciousNode(node) {
   const tagName = node.tagName && node.tagName.toLowerCase();
   const source = getNodeSource(node);
   const target = node.getAttribute && node.getAttribute("target");
+  const previousSource = processedNodeSources.get(node);
+  if (previousSource === source) {
+    return;
+  }
+  processedNodeSources.set(node, source);
+
   const suspiciousHref = tagName === "a" && target === "_blank" && isSuspiciousUrl(source);
   const suspiciousForm = tagName === "form" && target === "_blank" && isSuspiciousUrl(source);
   const suspiciousInjection = source && isSuspiciousUrl(source);

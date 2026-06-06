@@ -32,6 +32,7 @@ A lightweight Chrome/Edge Manifest V3 extension to block unexpected redirects, a
 - Modify source files in `core/`, `ui/`, and `data/`.
 - Reload the unpacked extension after edits.
 - Use `ui/log.html` to inspect runtime logging behavior.
+- Export logs from `ui/log.html` to JSON or text and save them into the `logs/` folder for later review.
 
 ## Contributing
 
